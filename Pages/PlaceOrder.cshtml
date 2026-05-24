@@ -1,0 +1,184 @@
+@page
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа - Furniture Store</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .navbar { background: rgba(255,255,255,0.95); box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #2c3e50; text-decoration: none; }
+        .logo span { color: #e67e22; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { color: #2c3e50; text-decoration: none; font-weight: 500; }
+        .nav-links a:hover { color: #e67e22; }
+        .cart-link { background: #e67e22; color: white !important; padding: 8px 16px; border-radius: 20px; }
+        .container { max-width: 700px; margin: 40px auto; padding: 20px; }
+        h1 { color: white; margin-bottom: 30px; font-size: 2rem; }
+        .form-card { background: white; border-radius: 12px; padding: 40px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .form-card h2 { color: #2c3e50; margin-bottom: 25px; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; color: #2c3e50; font-weight: 600; margin-bottom: 8px; }
+        input[type="text"], input[type="tel"] {
+            width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 1rem; transition: border-color 0.2s; font-family: inherit;
+        }
+        input[type="text"]:focus, input[type="tel"]:focus { border-color: #e67e22; outline: none; }
+        .order-summary { background: #f9f9f9; border-radius: 8px; padding: 20px; margin: 25px 0; border: 1px solid #eee; }
+        .order-summary h3 { color: #2c3e50; margin-bottom: 15px; }
+        .order-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; color: #555; }
+        .order-item:last-of-type { border-bottom: none; }
+        .order-total { display: flex; justify-content: space-between; padding-top: 15px; margin-top: 10px;
+                       border-top: 2px solid #e0e0e0; font-weight: bold; color: #27ae60; font-size: 1.2rem; }
+        .submit-btn { width: 100%; background: #27ae60; color: white; border: none; padding: 15px;
+                      border-radius: 8px; font-size: 1.1rem; cursor: pointer; font-weight: 600;
+                      transition: background 0.2s; margin-top: 10px; }
+        .submit-btn:hover:not(:disabled) { background: #219a52; }
+        .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+        .success-msg { display: none; text-align: center; padding: 50px 30px; }
+        .success-icon { font-size: 5rem; margin-bottom: 20px; }
+        .success-msg h2 { color: #27ae60; margin-bottom: 15px; font-size: 2rem; }
+        .success-msg p { color: #666; margin-bottom: 25px; font-size: 1.1rem; line-height: 1.6; }
+        .back-btn { display: inline-block; background: #e67e22; color: white; padding: 12px 30px;
+                    border-radius: 25px; text-decoration: none; font-weight: 600; }
+        .back-btn:hover { background: #d35400; }
+        .footer { background: #2c3e50; color: white; text-align: center; padding: 30px; margin-top: 60px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">Furniture<span>Store</span></a>
+            <div class="nav-links">
+                <a href="/">Главная</a>
+                <a href="/catalog">Каталог</a>
+                <a href="/about">О нас</a>
+                <a href="/contacts">Контакты</a>
+                <a href="/cart" class="cart-link">🛒 Корзина</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>📋 Оформление заказа</h1>
+
+        <div class="form-card" id="orderFormBlock">
+            <h2>Данные для доставки</h2>
+
+            <div class="form-group">
+                <label for="fullName">ФИО *</label>
+                <input type="text" id="fullName" placeholder="Иванов Иван Иванович">
+            </div>
+            <div class="form-group">
+                <label for="phone">Номер телефона *</label>
+                <input type="tel" id="phone" placeholder="+7 (999) 123-45-67">
+            </div>
+            <div class="form-group">
+                <label for="address">Адрес доставки *</label>
+                <input type="text" id="address" placeholder="г. Москва, ул. Примерная, д. 1, кв. 1">
+            </div>
+
+            <div class="order-summary">
+                <h3>Состав заказа</h3>
+                <div id="orderItems"></div>
+                <div class="order-total">
+                    <span>Итого к оплате:</span>
+                    <span id="orderTotal">0 ₽</span>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn" onclick="submitOrder()">
+                ✅ Оформить заказ
+            </button>
+        </div>
+
+        <div class="form-card success-msg" id="successBlock">
+            <div class="success-icon">🎉</div>
+            <h2>Заказ оформлен!</h2>
+            <p>Спасибо за вашу покупку!<br>Мы свяжемся с вами по указанному номеру для подтверждения доставки.</p>
+            <a href="/catalog" class="back-btn">← Продолжить покупки</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Furniture Store</p>
+        <p>📍 г. Москва | 📞 +7 (999) 123-45-67</p>
+    </div>
+
+    <script>
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+        if (!cart.length) {
+            window.location.href = '/cart';
+        }
+
+        function renderSummary() {
+            let total = 0;
+            const itemsHtml = cart.map(item => {
+                const line = item.price * item.quantity;
+                total += line;
+                return `<div class="order-item">
+                    <span>${item.name} &times; ${item.quantity} шт.</span>
+                    <span>${line.toLocaleString('ru-RU')} ₽</span>
+                </div>`;
+            }).join('');
+            document.getElementById('orderItems').innerHTML = itemsHtml;
+            document.getElementById('orderTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        async function submitOrder() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone    = document.getElementById('phone').value.trim();
+            const address  = document.getElementById('address').value.trim();
+
+            if (!fullName || !phone || !address) {
+                alert('Пожалуйста, заполните все обязательные поля.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Оформляем заказ...';
+
+            const payload = {
+                fullName,
+                phone,
+                address,
+                items: cart.map(item => ({
+                    productId:   item.id,
+                    productName: item.name,
+                    price:       item.price,
+                    quantity:    item.quantity
+                }))
+            };
+
+            try {
+                const resp = await fetch('/api/orders', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify(payload)
+                });
+
+                if (!resp.ok) throw new Error('Ошибка сервера: ' + resp.status);
+
+                localStorage.removeItem('cart');
+                document.getElementById('orderFormBlock').style.display = 'none';
+                document.getElementById('successBlock').style.display  = 'block';
+            } catch (err) {
+                alert('Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.\n' + err.message);
+                btn.disabled = false;
+                btn.textContent = '✅ Оформить заказ';
+            }
+        }
+
+        renderSummary();
+    </script>
+</body>
+</html>
